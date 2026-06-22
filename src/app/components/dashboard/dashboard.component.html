@@ -1,0 +1,388 @@
+<div class="page-content">
+
+  <!-- Loading -->
+  @if (loading()) {
+    <div style="display:flex;align-items:center;justify-content:center;padding:80px;">
+      <div style="text-align:center;">
+        <div class="spin" style="width:48px;height:48px;margin:0 auto 16px;border-width:4px;"></div>
+        <p style="color:var(--text-muted);">Loading dashboard data...</p>
+      </div>
+    </div>
+  }
+
+  @if (!loading()) {
+
+    <!-- ══ OVERVIEW: Charts + Stat Cards (default view) ══ -->
+    @if (activeSection() === 'overview') {
+
+      <!-- Page Header -->
+      <div class="page-header">
+        <h2>Vendor Dashboard</h2>
+        <p>End-to-end transaction overview — RFQ, Purchase Orders &amp; Goods Receipts</p>
+      </div>
+
+      <!-- ── STAT CARDS ───────────────────────────────────────── -->
+      <div class="stats-grid">
+        <div class="stat-card rfq" role="button" tabindex="0" (click)="navigateToSection('rfq')" (keydown.enter)="navigateToSection('rfq')">
+          <div class="stat-icon"><i class="fas fa-file-lines"></i></div>
+          <div>
+            <div class="stat-value">{{ rfqCount }}</div>
+            <div class="stat-label">Request for Quotations</div>
+            <span class="stat-sub neutral">Click to view RFQs</span>
+          </div>
+          <div class="stat-card-arrow"><i class="fas fa-arrow-right"></i></div>
+        </div>
+        <div class="stat-card po" role="button" tabindex="0" (click)="navigateToSection('po')" (keydown.enter)="navigateToSection('po')">
+          <div class="stat-icon"><i class="fas fa-cart-shopping"></i></div>
+          <div>
+            <div class="stat-value">{{ poCount }}</div>
+            <div class="stat-label">Purchase Orders</div>
+            <span class="stat-sub neutral">Orders placed</span>
+          </div>
+          <div class="stat-card-arrow"><i class="fas fa-arrow-right"></i></div>
+        </div>
+        <div class="stat-card gr" role="button" tabindex="0" (click)="navigateToSection('gr')" (keydown.enter)="navigateToSection('gr')">
+          <div class="stat-icon"><i class="fas fa-boxes-stacked"></i></div>
+          <div>
+            <div class="stat-value">{{ grCount }}</div>
+            <div class="stat-label">Goods Receipts</div>
+            <span class="stat-sub neutral">Receipts recorded</span>
+          </div>
+          <div class="stat-card-arrow"><i class="fas fa-arrow-right"></i></div>
+        </div>
+        <div class="stat-card fin">
+          <div class="stat-icon"><i class="fas fa-indian-rupee-sign"></i></div>
+          <div>
+            <div class="stat-value">{{ fmtNum(poValue) }}</div>
+            <div class="stat-label">Total PO Value</div>
+            <span class="stat-sub neutral">Across all orders</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── CHARTS ────────────────────────────────────────────── -->
+      <div class="charts-grid">
+        <!-- Bar: Monthly RFQ vs PO vs GR -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <h3>Monthly Transaction Overview</h3>
+              <p>RFQ → PO → GR comparison by month</p>
+            </div>
+          </div>
+          <div class="chart-container">
+            <canvas #barChartRef></canvas>
+          </div>
+        </div>
+
+        <!-- Doughnut: Document distribution -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <h3>Document Distribution</h3>
+              <p>Proportion of RFQ / PO / GR</p>
+            </div>
+          </div>
+          <div class="chart-container-sm">
+            <canvas #doughnutRef></canvas>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ── LINE CHART ─────────────────────────────────────────── -->
+      <div class="chart-card" style="margin-bottom:22px;">
+        <div class="chart-header">
+          <div>
+            <h3>Transaction Trend</h3>
+            <p>Monthly trend of all document types across the year</p>
+          </div>
+        </div>
+        <div class="chart-container">
+          <canvas #lineChartRef></canvas>
+        </div>
+      </div>
+
+    }
+
+    <!-- ══ RFQ TABLE SECTION ══ -->
+    @if (activeSection() === 'rfq') {
+      <div class="page-header">
+        <h2><i class="fas fa-file-lines" style="color:var(--primary);margin-right:10px;"></i>Request for Quotation</h2>
+        <p>All RFQ records associated with your vendor account</p>
+      </div>
+
+      <div class="data-section">
+        <div class="section-header">
+          <div class="section-title">
+            <div class="s-icon si-rfq"><i class="fas fa-file-lines"></i></div>
+            <h3>Request for Quotation</h3>
+          </div>
+          <span class="entry-count">{{ rfqFiltered.length }} of {{ rfqCount }} entries</span>
+        </div>
+
+        <div class="filter-bar">
+          <span class="fl">Period:</span>
+          <div class="filter-group">
+            <button class="fbtn" [class.active]="rfqFilter==='all'"   (click)="setFilter('rfq','all')">All</button>
+            <button class="fbtn" [class.active]="rfqFilter==='year'"  (click)="setFilter('rfq','year')">Year</button>
+            <button class="fbtn" [class.active]="rfqFilter==='month'" (click)="setFilter('rfq','month')">Month</button>
+          </div>
+          @if (rfqFilter === 'year' || rfqFilter === 'month') {
+            <select class="filter-select" [(ngModel)]="rfqYear" (change)="rfqPage=1">
+              @for (y of years; track y) { <option [value]="y">{{ y }}</option> }
+            </select>
+          }
+          @if (rfqFilter === 'month') {
+            <select class="filter-select" [(ngModel)]="rfqMonth" (change)="rfqPage=1">
+              @for (m of months; track m.v) { <option [value]="m.v">{{ m.l }}</option> }
+            </select>
+          }
+          <div class="filter-date-wrap">
+            <label class="fl">From:</label>
+            <input type="date" class="filter-date" [(ngModel)]="rfqDateFrom" (change)="rfqPage=1" />
+            <label class="fl">To:</label>
+            <input type="date" class="filter-date" [(ngModel)]="rfqDateTo" (change)="rfqPage=1" />
+          </div>
+          <span class="filter-sep"></span>
+          <div class="search-wrap">
+            <i class="fas fa-search"></i>
+            <input [(ngModel)]="rfqSearch" (ngModelChange)="rfqPage=1" placeholder="Search RFQ, material, desc…" />
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="sortable" (click)="rfqSort('Ebeln')">RFQ No. <i [class]="sortIcon('rfq','Ebeln')"></i></th>
+                <th class="sortable" (click)="rfqSort('Aedat')">Date <i [class]="sortIcon('rfq','Aedat')"></i></th>
+                <th class="sortable" (click)="rfqSort('Angdt')">Bid Deadline <i [class]="sortIcon('rfq','Angdt')"></i></th>
+                <th class="sortable" (click)="rfqSort('Matnr')">Material <i [class]="sortIcon('rfq','Matnr')"></i></th>
+                <th class="sortable" (click)="rfqSort('Txz01')">Description <i [class]="sortIcon('rfq','Txz01')"></i></th>
+                <th class="sortable" (click)="rfqSort('Menge')">Qty <i [class]="sortIcon('rfq','Menge')"></i></th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              @if (rfqPaged.length === 0) {
+                <tr><td colspan="7" class="loading-cell">
+                  <div class="empty-state"><i class="fas fa-file-circle-question"></i><p>No RFQ records found</p></div>
+                </td></tr>
+              }
+              @for (r of rfqPaged; track r.Ebeln) {
+                <tr>
+                  <td>{{ r.Ebeln }}</td>
+                  <td>{{ fmt(r.aedatParsed) }}</td>
+                  <td>{{ fmt(r.angdtParsed) }}</td>
+                  <td>{{ r.Matnr }}</td>
+                  <td>{{ r.Txz01 || '—' }}</td>
+                  <td>{{ r.Menge }}</td>
+                  <td><span class="badge b-blue"><i class="fas fa-circle" style="font-size:.5rem;"></i>Open</span></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="table-footer">
+          <span>Showing {{ (rfqPage-1)*rfqPageSize+1 }}–{{ rfqPage*rfqPageSize > rfqFiltered.length ? rfqFiltered.length : rfqPage*rfqPageSize }} of {{ rfqFiltered.length }}</span>
+          <div class="pagination">
+            <button class="page-btn" [disabled]="rfqPage===1" (click)="setPage('rfq',rfqPage-1)"><i class="fas fa-chevron-left"></i></button>
+            @for (p of pageArr(rfqTotalPages); track p) {
+              <button class="page-btn" [class.active]="rfqPage===p" (click)="setPage('rfq',p)">{{ p }}</button>
+            }
+            <button class="page-btn" [disabled]="rfqPage===rfqTotalPages" (click)="setPage('rfq',rfqPage+1)"><i class="fas fa-chevron-right"></i></button>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- ══ PURCHASE ORDER TABLE SECTION ══ -->
+    @if (activeSection() === 'po') {
+      <div class="page-header">
+        <h2><i class="fas fa-cart-shopping" style="color:var(--accent);margin-right:10px;"></i>Purchase Orders</h2>
+        <p>All Purchase Order records associated with your vendor account</p>
+      </div>
+
+      <div class="data-section">
+        <div class="section-header">
+          <div class="section-title">
+            <div class="s-icon si-po"><i class="fas fa-cart-shopping"></i></div>
+            <h3>Purchase Orders</h3>
+          </div>
+          <span class="entry-count">{{ poFiltered.length }} of {{ poCount }} entries</span>
+        </div>
+
+        <div class="filter-bar">
+          <span class="fl">Period:</span>
+          <div class="filter-group">
+            <button class="fbtn" [class.active]="poFilter==='all'"   (click)="setFilter('po','all')">All</button>
+            <button class="fbtn" [class.active]="poFilter==='year'"  (click)="setFilter('po','year')">Year</button>
+            <button class="fbtn" [class.active]="poFilter==='month'" (click)="setFilter('po','month')">Month</button>
+          </div>
+          @if (poFilter === 'year' || poFilter === 'month') {
+            <select class="filter-select" [(ngModel)]="poYear" (change)="poPage=1">
+              @for (y of years; track y) { <option [value]="y">{{ y }}</option> }
+            </select>
+          }
+          @if (poFilter === 'month') {
+            <select class="filter-select" [(ngModel)]="poMonth" (change)="poPage=1">
+              @for (m of months; track m.v) { <option [value]="m.v">{{ m.l }}</option> }
+            </select>
+          }
+          <div class="filter-date-wrap">
+            <label class="fl">From:</label>
+            <input type="date" class="filter-date" [(ngModel)]="poDateFrom" (change)="poPage=1" />
+            <label class="fl">To:</label>
+            <input type="date" class="filter-date" [(ngModel)]="poDateTo" (change)="poPage=1" />
+          </div>
+          <span class="filter-sep"></span>
+          <div class="search-wrap">
+            <i class="fas fa-search"></i>
+            <input [(ngModel)]="poSearch" (ngModelChange)="poPage=1" placeholder="Search PO, material, desc…" />
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="sortable" (click)="poSort('Ebeln')">PO Number <i [class]="sortIcon('po','Ebeln')"></i></th>
+                <th class="sortable" (click)="poSort('Aedat')">Order Date <i [class]="sortIcon('po','Aedat')"></i></th>
+                <th class="sortable" (click)="poSort('Matnr')">Material <i [class]="sortIcon('po','Matnr')"></i></th>
+                <th class="sortable" (click)="poSort('Txz01')">Description <i [class]="sortIcon('po','Txz01')"></i></th>
+                <th class="sortable" (click)="poSort('Menge')">Qty <i [class]="sortIcon('po','Menge')"></i></th>
+                <th class="sortable" (click)="poSort('Netwr')">Net Value <i [class]="sortIcon('po','Netwr')"></i></th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              @if (poPaged.length === 0) {
+                <tr><td colspan="7" class="loading-cell">
+                  <div class="empty-state"><i class="fas fa-cart-circle-xmark"></i><p>No PO records found</p></div>
+                </td></tr>
+              }
+              @for (p of poPaged; track p.Ebeln) {
+                <tr>
+                  <td>{{ p.Ebeln }}</td>
+                  <td>{{ fmt(p.aedatParsed) }}</td>
+                  <td>{{ p.Matnr }}</td>
+                  <td>{{ p.Txz01 || '—' }}</td>
+                  <td>{{ p.Menge }}</td>
+                  <td>{{ fmtNum(+p.Netwr) }}</td>
+                  <td><span class="badge b-orange"><i class="fas fa-circle" style="font-size:.5rem;"></i>Active</span></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="table-footer">
+          <span>Showing {{ (poPage-1)*poPageSize+1 }}–{{ poPage*poPageSize > poFiltered.length ? poFiltered.length : poPage*poPageSize }} of {{ poFiltered.length }}</span>
+          <div class="pagination">
+            <button class="page-btn" [disabled]="poPage===1" (click)="setPage('po',poPage-1)"><i class="fas fa-chevron-left"></i></button>
+            @for (p of pageArr(poTotalPages); track p) {
+              <button class="page-btn" [class.active]="poPage===p" (click)="setPage('po',p)">{{ p }}</button>
+            }
+            <button class="page-btn" [disabled]="poPage===poTotalPages" (click)="setPage('po',poPage+1)"><i class="fas fa-chevron-right"></i></button>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- ══ GOODS RECEIPT TABLE SECTION ══ -->
+    @if (activeSection() === 'gr') {
+      <div class="page-header">
+        <h2><i class="fas fa-boxes-stacked" style="color:var(--success);margin-right:10px;"></i>Goods Receipt</h2>
+        <p>All Goods Receipt records associated with your vendor account</p>
+      </div>
+
+      <div class="data-section">
+        <div class="section-header">
+          <div class="section-title">
+            <div class="s-icon si-gr"><i class="fas fa-boxes-stacked"></i></div>
+            <h3>Goods Receipt</h3>
+          </div>
+          <span class="entry-count">{{ grFiltered.length }} of {{ grCount }} entries</span>
+        </div>
+
+        <div class="filter-bar">
+          <span class="fl">Period:</span>
+          <div class="filter-group">
+            <button class="fbtn" [class.active]="grFilter==='all'"   (click)="setFilter('gr','all')">All</button>
+            <button class="fbtn" [class.active]="grFilter==='year'"  (click)="setFilter('gr','year')">Year</button>
+            <button class="fbtn" [class.active]="grFilter==='month'" (click)="setFilter('gr','month')">Month</button>
+          </div>
+          @if (grFilter === 'year' || grFilter === 'month') {
+            <select class="filter-select" [(ngModel)]="grYear" (change)="grPage=1">
+              @for (y of years; track y) { <option [value]="y">{{ y }}</option> }
+            </select>
+          }
+          @if (grFilter === 'month') {
+            <select class="filter-select" [(ngModel)]="grMonth" (change)="grPage=1">
+              @for (m of months; track m.v) { <option [value]="m.v">{{ m.l }}</option> }
+            </select>
+          }
+          <div class="filter-date-wrap">
+            <label class="fl">From:</label>
+            <input type="date" class="filter-date" [(ngModel)]="grDateFrom" (change)="grPage=1" />
+            <label class="fl">To:</label>
+            <input type="date" class="filter-date" [(ngModel)]="grDateTo" (change)="grPage=1" />
+          </div>
+          <span class="filter-sep"></span>
+          <div class="search-wrap">
+            <i class="fas fa-search"></i>
+            <input [(ngModel)]="grSearch" (ngModelChange)="grPage=1" placeholder="Search GR, PO ref…" />
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="sortable" (click)="grSort('Mblnr')">GR Document <i [class]="sortIcon('gr','Mblnr')"></i></th>
+                <th class="sortable" (click)="grSort('Mjahr')">Year <i [class]="sortIcon('gr','Mjahr')"></i></th>
+                <th class="sortable" (click)="grSort('Budat')">Posting Date <i [class]="sortIcon('gr','Budat')"></i></th>
+                <th class="sortable" (click)="grSort('Ebeln')">PO Reference <i [class]="sortIcon('gr','Ebeln')"></i></th>
+                <th>Item</th>
+                <th class="sortable" (click)="grSort('Menge')">Qty Received <i [class]="sortIcon('gr','Menge')"></i></th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              @if (grPaged.length === 0) {
+                <tr><td colspan="7" class="loading-cell">
+                  <div class="empty-state"><i class="fas fa-box-open"></i><p>No Goods Receipt records found</p></div>
+                </td></tr>
+              }
+              @for (g of grPaged; track g.Mblnr) {
+                <tr>
+                  <td>{{ g.Mblnr }}</td>
+                  <td>{{ g.Mjahr }}</td>
+                  <td>{{ fmt(g.budatParsed) }}</td>
+                  <td>{{ g.Ebeln }}</td>
+                  <td>{{ g.Zeile }}</td>
+                  <td>{{ g.Menge }}</td>
+                  <td><span class="badge b-green"><i class="fas fa-circle" style="font-size:.5rem;"></i>Posted</span></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="table-footer">
+          <span>Showing {{ (grPage-1)*grPageSize+1 }}–{{ grPage*grPageSize > grFiltered.length ? grFiltered.length : grPage*grPageSize }} of {{ grFiltered.length }}</span>
+          <div class="pagination">
+            <button class="page-btn" [disabled]="grPage===1" (click)="setPage('gr',grPage-1)"><i class="fas fa-chevron-left"></i></button>
+            @for (p of pageArr(grTotalPages); track p) {
+              <button class="page-btn" [class.active]="grPage===p" (click)="setPage('gr',p)">{{ p }}</button>
+            }
+            <button class="page-btn" [disabled]="grPage===grTotalPages" (click)="setPage('gr',grPage+1)"><i class="fas fa-chevron-right"></i></button>
+          </div>
+        </div>
+      </div>
+    }
+
+  } <!-- end !loading -->
+</div>

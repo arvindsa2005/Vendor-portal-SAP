@@ -1,0 +1,71 @@
+// ── Dashboard-specific component styles ─────────────────────────
+
+// Funnel / Pipeline card
+.funnel-card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 22px 20px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border-light);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+
+  h3 {
+    font-size: .95rem;
+    font-weight: 700;
+    margin-bottom: 18px;
+    color: var(--text-primary);
+  }
+}
+
+.funnel-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: .84rem;
+  font-weight: 600;
+
+  > div:first-child > div:first-child {
+    font-weight: 700;
+    font-size: .86rem;
+  }
+
+  &.f-rfq {
+    background: rgba(26, 58, 107, .09);
+    color: var(--primary);
+    border: 1px solid rgba(26, 58, 107, .15);
+  }
+  &.f-po {
+    background: rgba(232, 130, 26, .09);
+    color: var(--accent);
+    border: 1px solid rgba(232, 130, 26, .15);
+  }
+  &.f-gr {
+    background: rgba(16, 185, 129, .09);
+    color: var(--success);
+    border: 1px solid rgba(16, 185, 129, .15);
+  }
+
+  .f-count {
+    font-size: 1.4rem;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+  .f-pct {
+    font-size: .72rem;
+    opacity: .7;
+    margin-top: 2px;
+    font-weight: 500;
+  }
+}
+
+.funnel-arrow {
+  text-align: center;
+  font-size: .72rem;
+  color: var(--text-muted);
+  padding: 6px 0;
+  font-weight: 600;
+}

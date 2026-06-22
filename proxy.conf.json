@@ -1,0 +1,14 @@
+{
+  "/sap": {
+    "target": "http://AZKTLDS5CP.kcloud.com:8000",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "info",
+    "cookieDomainRewrite": {
+      "*": "localhost"
+    },
+    "headers": {
+      "Authorization": "Basic REPLACE_ME"
+    }
+  }
+}

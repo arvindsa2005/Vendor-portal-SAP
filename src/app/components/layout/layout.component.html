@@ -1,0 +1,114 @@
+<div class="app-shell">
+
+  <!-- ══ SIDEBAR ══════════════════════════════════════════════ -->
+  <aside class="sidebar"
+    [class.collapsed]="sidebarCollapsed()"
+    [class.open]="sidebarOpen()">
+
+    <!-- Logo -->
+    <div class="sidebar-logo">
+      <img src="kaar-logo.png" alt="Kaar Logo" style="height: 36px; max-width: 120px; object-fit: contain; flex-shrink: 0;" />
+      <div class="logo-text">
+        <div class="logo-brand">KAAR</div>
+        <div class="logo-sub">Vendor Portal</div>
+      </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-section-label">Main Menu</div>
+
+        <button class="nav-link" [class.active]="isActive() === 'dashboard'" (click)="navTo('/dashboard')" title="Dashboard">
+          <i class="nav-icon fas fa-gauge-high"></i>
+          <span>Dashboard</span>
+        </button>
+
+        <button class="nav-link" [class.active]="isActive() === 'profile'" (click)="navTo('/profile')" title="My Profile">
+          <i class="nav-icon fas fa-user-circle"></i>
+          <span>My Profile</span>
+        </button>
+
+        <button class="nav-link" [class.active]="isActive() === 'financial'" (click)="navTo('/financial')" title="Financial Sheet">
+          <i class="nav-icon fas fa-file-invoice-dollar"></i>
+          <span>Financial Sheet</span>
+        </button>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-section-label">Documents</div>
+        <button class="nav-link" [class.active]="isActive() === 'rfq'" (click)="navToSection('rfq')" title="RFQ">
+          <i class="nav-icon fas fa-file-lines"></i>
+          <span>RFQ</span>
+        </button>
+        <button class="nav-link" [class.active]="isActive() === 'po'" (click)="navToSection('po')" title="Purchase Orders">
+          <i class="nav-icon fas fa-cart-shopping"></i>
+          <span>Purchase Orders</span>
+        </button>
+        <button class="nav-link" [class.active]="isActive() === 'gr'" (click)="navToSection('gr')" title="Goods Receipt">
+          <i class="nav-icon fas fa-boxes-stacked"></i>
+          <span>Goods Receipt</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Sidebar Footer -->
+    <div class="sidebar-footer">
+      <div class="user-block">
+        <div class="user-avatar" [title]="vendorName()">{{ initials() }}</div>
+        <div class="user-info">
+          <div class="user-name">{{ vendorName() }}</div>
+          <div class="user-id">ID: {{ vendorId() }}</div>
+          <div class="status-badge active"><span class="dot"></span>Active</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ══ MAIN AREA ════════════════════════════════════════════ -->
+  <div class="main-area" [class.sidebar-collapsed]="sidebarCollapsed()">
+
+    <!-- Top Bar (sticky) -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <!-- Hamburger — top-left, collapses sidebar on desktop / opens on mobile -->
+        <button class="topbar-hamburger" (click)="toggleSidebar()" id="sidebar-toggle-btn"
+          [title]="sidebarCollapsed() ? 'Expand sidebar' : 'Collapse sidebar'">
+          <i class="fas" [class.fa-bars]="!sidebarCollapsed()" [class.fa-bars-staggered]="sidebarCollapsed()"></i>
+        </button>
+        <div class="topbar-title-block">
+          <h1>{{ pageTitle() }}</h1>
+          <div class="breadcrumb">{{ breadcrumb() }}</div>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <!-- Vendor chip -->
+        <div class="topbar-vendor">
+          <div class="t-avatar">{{ initials() }}</div>
+          <div>
+            <div class="t-name">{{ vendorName() }}</div>
+            <div class="t-id">{{ vendorId() }}</div>
+          </div>
+        </div>
+
+        <!-- Logout -->
+        <button class="logout-btn" (click)="logout()">
+          <i class="fas fa-right-from-bracket"></i>
+          Logout
+        </button>
+      </div>
+    </header>
+
+    <!-- Page Content -->
+    <main style="flex:1;">
+      <router-outlet />
+    </main>
+
+  </div>
+</div>
+
+<!-- Mobile overlay — closes sidebar on outside click -->
+@if (sidebarOpen()) {
+  <div class="sidebar-overlay" (click)="closeMobileSidebar()"></div>
+}

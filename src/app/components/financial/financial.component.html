@@ -1,0 +1,277 @@
+<div class="page-content">
+
+  @if (loading()) {
+    <div style="display:flex;align-items:center;justify-content:center;padding:80px;">
+      <div style="text-align:center;">
+        <div class="spin" style="width:44px;height:44px;margin:0 auto 14px;border-width:4px;"></div>
+        <p style="color:var(--text-muted);">Loading financial data...</p>
+      </div>
+    </div>
+  }
+
+  @if (error()) {
+    <div class="alert a-error" style="margin-bottom:20px;">
+      <i class="fas fa-circle-xmark"></i><span>{{ error() }}</span>
+    </div>
+  }
+
+  @if (!loading()) {
+    <div class="page-header">
+      <h2>Financial Sheet</h2>
+      <p>Invoice transaction history with aging analysis and document download</p>
+    </div>
+
+    <!-- ── SUMMARY CARDS ──────────────────────────── -->
+    <div class="fin-summary-grid">
+      <div class="fin-sum-card fc-inv">
+        <div class="fsl">Total Invoices</div>
+        <div class="fsv" style="color:var(--primary);">{{ totalRecords }}</div>
+        <div class="fss">Records in system</div>
+      </div>
+      <div class="fin-sum-card fc-pay">
+        <div class="fsl">Total Amount</div>
+        <div class="fsv" style="color:var(--success);">{{ fmtNum(totalAmount) }}</div>
+        <div class="fss">{{ currency }} – sum of all invoices</div>
+      </div>
+      <div class="fin-sum-card fc-aging">
+        <div class="fsl">Shown / Total</div>
+        <div class="fsv" style="color:var(--warning);">{{ finFiltered.length }} / {{ finAll.length }}</div>
+        <div class="fss">Matching current filters</div>
+      </div>
+      <div class="fin-sum-card fc-debit">
+        <div class="fsl">Overdue Items</div>
+        <div class="fsv" style="color:var(--danger);">{{ overdueCount }}</div>
+        <div class="fss">Aging &gt; 30 days</div>
+      </div>
+    </div>
+
+    <!-- ── TABS ─────────────────────────────────────────────── -->
+    <div class="fin-tab-bar">
+      <button class="fin-tab" [class.active]="currentTab === 'invoice'" (click)="currentTab = 'invoice'">
+        <i class="fas fa-file-invoice-dollar"></i> Invoices
+      </button>
+      <button class="fin-tab" [class.active]="currentTab === 'aging'" (click)="currentTab = 'aging'">
+        <i class="fas fa-chart-bar"></i> Aging Analysis
+      </button>
+      <button class="fin-tab" [class.active]="currentTab === 'memo'" (click)="currentTab = 'memo'">
+        <i class="fas fa-exchange-alt"></i> Credit / Debit Memos
+      </button>
+    </div>
+
+    @if (currentTab === 'aging') {
+    <!-- ── AGING ANALYSIS (VISUALS) ───────────────────────── -->
+    <div class="data-section" style="margin-bottom:24px;">
+      <div class="section-header" style="border-bottom:none; padding-bottom:0;">
+        <div class="section-title">
+          <div class="s-icon si-fin" style="background:rgba(245,158,11,.1);color:var(--warning);"><i class="fas fa-chart-bar"></i></div>
+          <h3>Aging Analysis</h3>
+        </div>
+      </div>
+      <div class="aging-visual-grid">
+        <!-- Current -->
+        <div class="aging-v-card">
+          <div class="av-header">
+            <span class="av-label a-current">Current (0 days)</span>
+            <span class="av-count">{{ agingStats.current.count }} Inv</span>
+          </div>
+          <div class="av-amount">{{ fmtNum(agingStats.current.amount) }} <span class="av-curr">{{ currency }}</span></div>
+          <div class="av-progress"><div class="av-bar bg-current" [style.width.%]="agingStats.current.pct"></div></div>
+        </div>
+        <!-- 1-30 -->
+        <div class="aging-v-card">
+          <div class="av-header">
+            <span class="av-label a-30">1–30 days</span>
+            <span class="av-count">{{ agingStats.days30.count }} Inv</span>
+          </div>
+          <div class="av-amount">{{ fmtNum(agingStats.days30.amount) }} <span class="av-curr">{{ currency }}</span></div>
+          <div class="av-progress"><div class="av-bar bg-30" [style.width.%]="agingStats.days30.pct"></div></div>
+        </div>
+        <!-- 31-60 -->
+        <div class="aging-v-card">
+          <div class="av-header">
+            <span class="av-label a-60">31–60 days</span>
+            <span class="av-count">{{ agingStats.days60.count }} Inv</span>
+          </div>
+          <div class="av-amount">{{ fmtNum(agingStats.days60.amount) }} <span class="av-curr">{{ currency }}</span></div>
+          <div class="av-progress"><div class="av-bar bg-60" [style.width.%]="agingStats.days60.pct"></div></div>
+        </div>
+        <!-- 60+ -->
+        <div class="aging-v-card">
+          <div class="av-header">
+            <span class="av-label a-90">60+ days overdue</span>
+            <span class="av-count">{{ agingStats.over90.count }} Inv</span>
+          </div>
+          <div class="av-amount" style="color:var(--danger);">{{ fmtNum(agingStats.over90.amount) }} <span class="av-curr">{{ currency }}</span></div>
+          <div class="av-progress"><div class="av-bar bg-90" [style.width.%]="agingStats.over90.pct"></div></div>
+        </div>
+      </div>
+    </div>
+    }
+
+    @if (currentTab === 'invoice') {
+    <!-- ── INVOICE TABLE ─────────────────────────── -->
+    <div class="data-section">
+      <div class="section-header">
+        <div class="section-title">
+          <div class="s-icon si-fin"><i class="fas fa-file-invoice-dollar"></i></div>
+          <h3>Invoice Details</h3>
+        </div>
+        <span class="entry-count">{{ finFiltered.length }} of {{ finAll.length }} entries</span>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="filter-bar">
+        <div class="filter-date-wrap">
+          <label class="fl">From:</label>
+          <input type="date" class="filter-date" [(ngModel)]="dateFrom" (change)="page=1" />
+          <label class="fl">To:</label>
+          <input type="date" class="filter-date" [(ngModel)]="dateTo" (change)="page=1" />
+        </div>
+        <span class="filter-sep"></span>
+        <div class="search-wrap">
+          <i class="fas fa-search"></i>
+          <input [(ngModel)]="search" (ngModelChange)="page=1" placeholder="Search document, year, currency…" />
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="sortable" (click)="doSort('Belnr')">Document No. <i [class]="sortIcon('Belnr')"></i></th>
+              <th class="sortable" (click)="doSort('Gjahr')">Fiscal Year <i [class]="sortIcon('Gjahr')"></i></th>
+              <th class="sortable" (click)="doSort('Bldat')">Doc. Date <i [class]="sortIcon('Bldat')"></i></th>
+              <th class="sortable" (click)="doSort('Budat')">Posting Date <i [class]="sortIcon('Budat')"></i></th>
+              <th class="sortable" (click)="doSort('Dmbtr')">Amount <i [class]="sortIcon('Dmbtr')"></i></th>
+              <th>Currency</th>
+              <th class="sortable" (click)="doSort('Aging')">Aging <i [class]="sortIcon('Aging')"></i></th>
+              <th style="text-align:center;">Invoice PDF</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (finPaged.length === 0) {
+              <tr><td colspan="8" class="loading-cell">
+                <div class="empty-state">
+                  <i class="fas fa-file-circle-xmark"></i>
+                  <p>No financial records found</p>
+                </div>
+              </td></tr>
+            }
+            @for (f of finPaged; track f.Belnr) {
+              <tr>
+                <td><strong>{{ f.Belnr }}</strong></td>
+                <td>{{ f.Gjahr }}</td>
+                <td>{{ fmt(f.bldatParsed) }}</td>
+                <td>{{ fmt(f.budatParsed) }}</td>
+                <td>{{ fmtNum(+f.Dmbtr) }}</td>
+                <td><span class="badge b-teal">{{ f.Waers }}</span></td>
+                <td>
+                  <span class="aging" [ngClass]="agingClass(+f.Aging)">
+                    {{ agingLabel(+f.Aging) }}
+                    <span style="font-size:.72rem;opacity:.8;">({{ f.Aging }}d)</span>
+                  </span>
+                </td>
+                <td style="text-align:center;">
+                  @if (pdfErrMsg(f)) {
+                    <span style="color:var(--danger);font-size:.78rem;">
+                      <i class="fas fa-circle-xmark"></i> {{ pdfErrMsg(f) }}
+                    </span>
+                  } @else if (isPdfLoading(f)) {
+                    <div class="spin" style="width:20px;height:20px;margin:auto;border-width:2px;"></div>
+                  } @else {
+                    <button class="pdf-btn" (click)="downloadPdf(f)" title="Download Invoice PDF">
+                      <i class="fas fa-file-pdf"></i> Download
+                    </button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-footer">
+        <span>Showing {{ Math.min((page-1)*pageSize+1, finFiltered.length) || 0 }}–{{ Math.min(page*pageSize, finFiltered.length) }} of {{ finFiltered.length }}</span>
+        <div class="pagination">
+          <button class="page-btn" [disabled]="page===1" (click)="page=page-1"><i class="fas fa-chevron-left"></i></button>
+          @for (p of pageArr(); track p) {
+            <button class="page-btn" [class.active]="page===p" (click)="page=p">{{ p }}</button>
+          }
+          <button class="page-btn" [disabled]="page===totalPages" (click)="page=page+1"><i class="fas fa-chevron-right"></i></button>
+        </div>
+      </div>
+    </div>
+    }
+
+    @if (currentTab === 'memo') {
+    <!-- ── CREDIT / DEBIT MEMOS ─────────────────────────── -->
+    <div class="data-section">
+      <div class="section-header">
+        <div class="section-title">
+          <div class="s-icon" style="background:rgba(239,68,68,.1);color:var(--danger);"><i class="fas fa-exchange-alt"></i></div>
+          <h3>Credit / Debit Memos</h3>
+        </div>
+        <span class="entry-count">{{ memoFiltered.length }} of {{ memoAll.length }} entries</span>
+      </div>
+
+      <div class="filter-bar">
+        <div class="search-wrap" style="max-width:300px;margin-left:0;">
+          <i class="fas fa-search"></i>
+          <input [(ngModel)]="memoSearch" (ngModelChange)="memoPage=1" placeholder="Search memos…" />
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="sortable" (click)="doMemoSort('BelnrD')">Doc No. <i [class]="memoSortIcon('BelnrD')"></i></th>
+              <th class="sortable" (click)="doMemoSort('MemoType')">Type <i [class]="memoSortIcon('MemoType')"></i></th>
+              <th class="sortable" (click)="doMemoSort('Bldat')">Doc Date <i [class]="memoSortIcon('Bldat')"></i></th>
+              <th class="sortable" (click)="doMemoSort('Budat')">Posting Date <i [class]="memoSortIcon('Budat')"></i></th>
+              <th class="sortable" (click)="doMemoSort('Wrbtr')">Amount <i [class]="memoSortIcon('Wrbtr')"></i></th>
+              <th>Currency</th>
+              <th>Ind</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (memoPaged.length === 0) {
+              <tr><td colspan="7" class="loading-cell">
+                <div class="empty-state">
+                  <i class="fas fa-folder-open"></i>
+                  <p>No memos found</p>
+                </div>
+              </td></tr>
+            }
+            @for (m of memoPaged; track m.BelnrD) {
+              <tr>
+                <td><strong>{{ m.BelnrD }}</strong></td>
+                <td>
+                  <span class="badge" [ngClass]="m.MemoType === 'DG' ? 'b-green' : 'b-red'">{{ m.MemoType }}</span>
+                </td>
+                <td>{{ fmt(m.bldatParsed) }}</td>
+                <td>{{ fmt(m.budatParsed) }}</td>
+                <td>{{ fmtNum(+m.Wrbtr) }}</td>
+                <td><span class="badge b-teal">{{ m.Waers }}</span></td>
+                <td><strong>{{ m.Shkzg }}</strong></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-footer">
+        <span>Showing {{ Math.min((memoPage-1)*memoPageSize+1, memoFiltered.length) || 0 }}–{{ Math.min(memoPage*memoPageSize, memoFiltered.length) }} of {{ memoFiltered.length }}</span>
+        <div class="pagination">
+          <button class="page-btn" [disabled]="memoPage===1" (click)="memoPage=memoPage-1"><i class="fas fa-chevron-left"></i></button>
+          @for (p of memoPageArr(); track p) {
+            <button class="page-btn" [class.active]="memoPage===p" (click)="memoPage=p">{{ p }}</button>
+          }
+          <button class="page-btn" [disabled]="memoPage===memoTotalPages" (click)="memoPage=memoPage+1"><i class="fas fa-chevron-right"></i></button>
+        </div>
+      </div>
+    </div>
+    }
+  }
+</div>

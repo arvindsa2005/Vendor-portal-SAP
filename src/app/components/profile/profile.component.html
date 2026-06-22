@@ -1,0 +1,178 @@
+<div class="page-content profile-page-content">
+
+  @if (loading()) {
+    <div style="display:flex;align-items:center;justify-content:center;padding:80px;">
+      <div style="text-align:center;">
+        <div class="spin" style="width:44px;height:44px;margin:0 auto 14px;border-width:4px;"></div>
+        <p style="color:var(--text-muted);">Loading profile...</p>
+      </div>
+    </div>
+  }
+
+  @if (error()) {
+    <div class="alert a-error" style="margin-bottom:20px;">
+      <i class="fas fa-circle-xmark"></i><span>{{ error() }}</span>
+    </div>
+  }
+
+  @if (!loading() && profile()) {
+
+    <!-- Full-width hero banner -->
+    <div class="profile-banner">
+      <div class="profile-banner-bg"></div>
+      <div class="profile-banner-content">
+        <div class="pb-avatar">{{ initials() }}</div>
+        <div class="pb-info">
+          <div class="pb-name">{{ profile()!.VendorName }}</div>
+          <div class="pb-id">Vendor ID: {{ vendorIdDisplay }}</div>
+          <div class="pb-badges">
+            <span class="badge b-green" style="font-size:.76rem;">
+              <i class="fas fa-circle" style="font-size:.45rem;"></i> Active Vendor
+            </span>
+            <span class="badge b-teal" style="font-size:.76rem;">
+              <i class="fas fa-shield-check" style="font-size:.45rem;"></i> SAP Verified
+            </span>
+          </div>
+        </div>
+        <div class="pb-stats">
+          <div class="pb-stat">
+            <div class="pbs-val">{{ stripLeadingZeros(profile()!.CompanyCode) }}</div>
+            <div class="pbs-label">Company Code</div>
+          </div>
+          <div class="pb-stat-div"></div>
+          <div class="pb-stat">
+            <div class="pbs-val">{{ countryName }}</div>
+            <div class="pbs-label">Country</div>
+          </div>
+          <div class="pb-stat-div"></div>
+          <div class="pb-stat">
+            <div class="pbs-val">{{ profile()!.City || '—' }}</div>
+            <div class="pbs-label">City</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main profile grid -->
+    <div class="profile-main-grid">
+
+      <!-- LEFT: Quick details card -->
+      <div class="card profile-card-left" style="padding:0;overflow:hidden;">
+        <div class="profile-card-header">
+          <i class="fas fa-user-circle"></i>
+          <span>Vendor Overview</span>
+        </div>
+        <div class="profile-detail">
+          <div class="detail-row">
+            <span class="dl"><i class="fas fa-id-badge" style="margin-right:6px;color:var(--text-muted);"></i>Vendor ID</span>
+            <span class="dv td-mono">{{ vendorIdDisplay }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="dl"><i class="fas fa-building" style="margin-right:6px;color:var(--text-muted);"></i>Company Code</span>
+            <span class="dv">{{ stripLeadingZeros(profile()!.CompanyCode) }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="dl"><i class="fas fa-city" style="margin-right:6px;color:var(--text-muted);"></i>City</span>
+            <span class="dv">{{ profile()!.City || '—' }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="dl"><i class="fas fa-globe" style="margin-right:6px;color:var(--text-muted);"></i>Country</span>
+            <span class="dv">{{ countryName }}</span>
+          </div>
+          <div class="detail-row" style="border:none;">
+            <span class="dl"><i class="fas fa-circle-check" style="margin-right:6px;color:var(--text-muted);"></i>Status</span>
+            <span class="badge b-green">Active</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Detail panels -->
+      <div class="profile-right-panels">
+
+        <!-- General Information -->
+        <div class="card">
+          <h3 class="panel-title">
+            <span class="panel-icon" style="background:rgba(26,58,107,.1);color:var(--primary);">
+              <i class="fas fa-circle-info"></i>
+            </span>
+            General Information
+          </h3>
+          <div class="info-grid">
+            <div class="info-item">
+              <div class="il">Vendor Name</div>
+              <div class="iv">{{ profile()!.VendorName }}</div>
+            </div>
+            <div class="info-item">
+              <div class="il">Vendor ID</div>
+              <div class="iv td-mono">{{ vendorIdDisplay }}</div>
+            </div>
+            <div class="info-item">
+              <div class="il">Company Code</div>
+              <div class="iv">{{ stripLeadingZeros(profile()!.CompanyCode) }}</div>
+            </div>
+            <div class="info-item">
+              <div class="il">Account Group</div>
+              <div class="iv">External Vendor</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Address Information -->
+        <div class="card">
+          <h3 class="panel-title">
+            <span class="panel-icon" style="background:rgba(232,130,26,.1);color:var(--accent);">
+              <i class="fas fa-location-dot"></i>
+            </span>
+            Address Information
+          </h3>
+          <div class="info-grid">
+            <div class="info-item">
+              <div class="il">City</div>
+              <div class="iv">{{ profile()!.City || '—' }}</div>
+            </div>
+            <div class="info-item">
+              <div class="il">Country</div>
+              <div class="iv">{{ countryName }} ({{ profile()!.Country }})</div>
+            </div>
+            <div class="info-item">
+              <div class="il">Region</div>
+              <div class="iv">—</div>
+            </div>
+            <div class="info-item">
+              <div class="il">Postal Code</div>
+              <div class="iv">—</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SAP System Info -->
+        <div class="card">
+          <h3 class="panel-title">
+            <span class="panel-icon" style="background:rgba(99,102,241,.1);color:var(--info);">
+              <i class="fas fa-server"></i>
+            </span>
+            SAP System Information
+          </h3>
+          <div class="info-grid">
+            <div class="info-item">
+              <div class="il">ERP System</div>
+              <div class="iv">SAP ERP (S/4HANA)</div>
+            </div>
+            <div class="info-item">
+              <div class="il">Company Code</div>
+              <div class="iv">{{ stripLeadingZeros(profile()!.CompanyCode) }}</div>
+            </div>
+            <div class="info-item">
+              <div class="il">Vendor Category</div>
+              <div class="iv">External</div>
+            </div>
+            <div class="info-item">
+              <div class="il">Portal Access</div>
+              <div class="iv"><span class="badge b-green">Enabled</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

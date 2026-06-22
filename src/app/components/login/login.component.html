@@ -1,0 +1,187 @@
+<div class="login-page" [class.login-exit]="transitioning()">
+
+  <!-- Animated background orbs -->
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <div class="grid-overlay"></div>
+
+  <!-- ══ LEFT HERO PANEL ══════════════════════════════════ -->
+  <div class="login-left">
+    <div class="ll-content">
+
+      <!-- Kaar Tech Logo -->
+      <div class="ll-logo-wrap">
+        <img src="kaar-logo.png" alt="Kaar Logo" style="height: 62px; max-width: 210px; object-fit: contain;" />
+      </div>
+
+      <h2 class="ll-title">Vendor Portal<br><span class="ll-title-accent">Management System</span></h2>
+      <p class="ll-sub">
+        A unified platform to manage your RFQs, Purchase Orders,
+        Goods Receipts and Financial transactions with Kaar Technologies.
+      </p>
+
+      <div class="ll-features">
+        <div class="ll-feat">
+          <div class="feat-icon"><i class="fas fa-file-invoice"></i></div>
+          <div class="feat-text">
+            <div class="feat-title">RFQ Tracking</div>
+            <div class="feat-desc">Request for Quotation management</div>
+          </div>
+        </div>
+        <div class="ll-feat">
+          <div class="feat-icon"><i class="fas fa-cart-shopping"></i></div>
+          <div class="feat-text">
+            <div class="feat-title">Purchase Orders</div>
+            <div class="feat-desc">End-to-end order lifecycle control</div>
+          </div>
+        </div>
+        <div class="ll-feat">
+          <div class="feat-icon"><i class="fas fa-boxes-stacked"></i></div>
+          <div class="feat-text">
+            <div class="feat-title">Goods Receipts</div>
+            <div class="feat-desc">Real-time delivery monitoring</div>
+          </div>
+        </div>
+        <div class="ll-feat">
+          <div class="feat-icon"><i class="fas fa-chart-line"></i></div>
+          <div class="feat-text">
+            <div class="feat-title">Financial Analytics</div>
+            <div class="feat-desc">Statements, aging &amp; reports</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ll-stats">
+        <div class="ll-stat"><div class="ls-val">SAP</div><div class="ls-label">ERP Integrated</div></div>
+        <div class="ll-stat-div"></div>
+        <div class="ll-stat"><div class="ls-val">100%</div><div class="ls-label">Secure Access</div></div>
+        <div class="ll-stat-div"></div>
+        <div class="ll-stat"><div class="ls-val">24/7</div><div class="ls-label">Availability</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ RIGHT FORM PANEL ══════════════════════════════════ -->
+  <div class="login-right">
+    <div class="login-glass-card">
+
+      <!-- Logo (small, dark) -->
+      <div class="login-header">
+        <div class="lh-logo-wrap">
+          <img src="kaar-logo.png" alt="Kaar Logo" style="height: 48px; max-width: 140px; object-fit: contain;" />
+          <div class="lh-brand">
+            <div class="lh-name">KAAR</div>
+            <div class="lh-sub">TECHNOLOGIES</div>
+          </div>
+        </div>
+        <h2 class="lh-title">Welcome back</h2>
+        <p class="lh-sub">Sign in to your vendor account to continue</p>
+      </div>
+
+      <!-- Alert -->
+      @if (alertKind()) {
+        <div class="lc-alert" [ngClass]="'a-' + alertKind()">
+          <i [class]="alertKind() === 'success' ? 'fas fa-circle-check'
+                    : alertKind() === 'info'    ? 'fas fa-circle-info'
+                    : alertKind() === 'warning' ? 'fas fa-triangle-exclamation'
+                    : 'fas fa-circle-xmark'"></i>
+          <span>{{ alertText() }}</span>
+        </div>
+      }
+
+      <!-- New user notice -->
+      @if (showConfirm()) {
+        <div class="new-user-box">
+          <i class="fas fa-user-plus"></i>
+          <div>
+            <strong>First-time login detected</strong>
+            Please create a secure password for your vendor account below.
+          </div>
+        </div>
+      }
+
+      <!-- Login Form -->
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="lc-form">
+
+        <!-- Vendor ID -->
+        <div class="lc-field">
+          <label class="lc-label" for="vendorId">Vendor ID</label>
+          <div class="lc-input-wrap">
+            <span class="lc-icon"><i class="fas fa-id-card"></i></span>
+            <input
+              type="text" id="vendorId"
+              class="lc-input"
+              [class.lc-input-error]="form.get('vendorId')?.invalid && form.get('vendorId')?.touched"
+              formControlName="vendorId"
+              placeholder="e.g. 100000"
+              autocomplete="username" />
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div class="lc-field">
+          <label class="lc-label" for="password">Password</label>
+          <div class="lc-input-wrap">
+            <span class="lc-icon"><i class="fas fa-lock"></i></span>
+            <input
+              [type]="showPw1() ? 'text' : 'password'" id="password"
+              class="lc-input"
+              [class.lc-input-error]="form.get('password')?.invalid && form.get('password')?.touched"
+              formControlName="password"
+              placeholder="Enter your password"
+              autocomplete="current-password" />
+            <button type="button" class="lc-eye" (click)="togglePw1()">
+              <i [class]="showPw1() ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Confirm Password (new users) -->
+        @if (showConfirm()) {
+          <div class="lc-field">
+            <label class="lc-label" for="confirmPw">Confirm Password</label>
+            <div class="lc-input-wrap">
+              <span class="lc-icon"><i class="fas fa-lock-open"></i></span>
+              <input
+                [type]="showPw2() ? 'text' : 'password'" id="confirmPw"
+                class="lc-input"
+                formControlName="confirmPw"
+                placeholder="Re-enter your password"
+                autocomplete="new-password" />
+              <button type="button" class="lc-eye" (click)="togglePw2()">
+                <i [class]="showPw2() ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
+              </button>
+            </div>
+          </div>
+        }
+
+        <button type="submit" class="lc-submit-btn" [disabled]="loading() || transitioning()">
+          @if (loading()) {
+            <div class="lc-spinner"></div>
+            <span>Signing in...</span>
+          } @else if (transitioning()) {
+            <i class="fas fa-circle-check"></i>
+            <span>Redirecting...</span>
+          } @else {
+            <i [class]="showConfirm() ? 'fas fa-user-check' : 'fas fa-right-to-bracket'"></i>
+            <span>{{ showConfirm() ? 'Create Account & Sign In' : 'Sign In' }}</span>
+          }
+          <div class="lc-btn-shimmer"></div>
+        </button>
+      </form>
+
+      <p class="lc-footer">
+        Powered by SAP ERP &nbsp;·&nbsp; Kaar Technologies &copy; 2025
+      </p>
+    </div>
+  </div>
+
+  <!-- Login transition overlay -->
+  @if (transitioning()) {
+    <div class="login-transition-overlay">
+      <div class="lt-spinner"></div>
+      <p>Loading your dashboard...</p>
+    </div>
+  }
+</div>
