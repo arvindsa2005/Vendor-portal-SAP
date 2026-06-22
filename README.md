@@ -1,59 +1,143 @@
-# VendorPortal
+# SAP Vendor Portal
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.7.
+## Overview
 
-## Development server
+The SAP Vendor Portal is a full-stack enterprise web application developed to provide vendors with a centralized platform to access procurement and financial transactions. The portal integrates with SAP ERP systems and enables vendors to view purchasing, logistics, and accounting information in real time.
 
-To start a local development server, run:
+The application demonstrates the business processes of the SAP Materials Management (MM) and Finance (FI) modules through a modern web interface developed using Angular.
 
-```bash
-ng serve
-```
+---
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## Business Objective
 
-## Code scaffolding
+The primary objective of the Vendor Portal is to establish seamless communication between an organization and its vendors by providing secure access to procurement and financial information.
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+The portal allows vendors to:
 
-```bash
-ng generate component component-name
-```
+* View Request for Quotations (RFQ)
+* Monitor Purchase Orders
+* Track Goods Receipts
+* Access Invoice Details
+* Monitor Payments and Aging Reports
+* View Credit and Debit Memos
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+---
 
-```bash
-ng generate --help
-```
+## Features
 
-## Building
+### Vendor Authentication
 
-To build the project run:
+* Secure login using Vendor ID and password.
+* User validation through SAP backend services.
+* Session-based authentication.
 
-```bash
-ng build
-```
+### Vendor Dashboard
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+* Real-time procurement information.
+* User-friendly navigation.
+* Single-window access to vendor transactions.
 
-## Running unit tests
+### RFQ Management
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+* View Request for Quotations.
+* Track quotation details and requirements.
 
-```bash
-ng test
-```
+### Purchase Order Tracking
 
-## Running end-to-end tests
+* Monitor purchase orders issued by the organization.
+* View material details, quantity, and delivery information.
 
-For end-to-end (e2e) testing, run:
+### Goods Receipt Monitoring
 
-```bash
-ng e2e
-```
+* Track received materials.
+* Monitor delivery status.
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+### Financial Information
 
-## Additional Resources
+* Invoice details.
+* Vendor payments.
+* Aging analysis.
+* Credit and debit memos.
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+---
+
+## Technology Stack
+
+| Layer         | Technology              |
+| ------------- | ----------------------- |
+| Frontend      | Angular 21              |
+| Language      | TypeScript              |
+| Styling       | HTML, CSS               |
+| Backend       | SAP ABAP                |
+| Middleware    | SAP PI/PO               |
+| Database      | SAP ECC / SAP S/4HANA   |
+| Communication | RFC / IDOC / ABAP Proxy |
+
+---
+
+## SAP Integration
+
+This project is designed to work with SAP ERP systems.
+
+The portal communicates with SAP through middleware services and backend ABAP programs to retrieve vendor-related business data.
+
+### SAP Modules Involved
+
+* MM (Materials Management)
+* FI (Financial Accounting)
+
+### SAP Technologies
+
+* SAP ECC / SAP S/4HANA
+* SAP ABAP
+* SAP PI/PO
+* RFC Services
+* IDOC Interfaces
+
+---
+
+## SAP Credentials Requirement
+
+This application requires valid SAP credentials to access business data.
+
+Users must have:
+
+* SAP Vendor ID
+* Valid SAP user credentials
+* Authorized access to the backend SAP system
+* Required roles and authorizations assigned in SAP
+
+Without valid SAP credentials and backend connectivity, the application cannot retrieve real-time procurement and financial information.
+
+**Note:** Demo credentials are not included in this repository for security reasons.
+
+---
+
+## Prerequisites
+
+Before running this application, ensure that:
+
+* Node.js is installed.
+* Angular CLI is installed.
+* SAP backend system is available.
+* Middleware services are configured.
+* SAP user credentials are provided.
+* API endpoints are properly configured.
+
+---
+
+## Project Architecture
+
+Angular Frontend
+↓
+SAP PI/PO Middleware
+↓
+SAP ABAP Services
+↓
+SAP ECC / SAP S/4HANA Database
+
+---
+
+## Disclaimer
+
+This project was developed for educational and SAP ERP learning purposes. SAP credentials, business data, and backend configurations are not included in this repository due to security and confidentiality reasons.
